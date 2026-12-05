@@ -1,0 +1,28 @@
+{
+ "2026-12-05": {
+  "day": "2026-12-05",
+  "firstSeen": "2026-12-05 12:20",
+  "runFrom": "seller",
+  "runMin": 120,
+  "starts": [
+   "16:00"
+  ],
+  "title": "[서울] 2026 이승철 40주년 콘서트 [THE VOICE: LEE SEUNG CHUL]",
+  "venue": "KSPO DOME",
+  "windowEnd": "2026-12-05 21:40",
+  "windowStart": "2026-12-05 11:40"
+ },
+ "2026-12-06": {
+  "day": "2026-12-06",
+  "firstSeen": "2026-12-05 12:20",
+  "runFrom": "seller",
+  "runMin": 120,
+  "starts": [
+   "16:00"
+  ],
+  "title": "[서울] 2026 이승철 40주년 콘서트 [THE VOICE: LEE SEUNG CHUL]",
+  "venue": "KSPO DOME",
+  "windowEnd": "2026-12-06 21:40",
+  "windowStart": "2026-12-06 11:40"
+ }
+}
