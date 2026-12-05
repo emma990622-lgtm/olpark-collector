@@ -44,21 +44,6 @@ EVENTS = {
     "2026-11-27": "choyongpil",   # 조용필 19:00 (+올림픽홀 다이나믹듀오 20:00)
     "2026-11-28": "choyongpil",   # 조용필 18:00 (+다이나믹듀오 18:00)
     "2026-11-29": "choyongpil",   # 조용필 17:00 (+다이나믹듀오 17:00)
-    "2026-12-05": "leeseungchul",  # 이승철 16:00
-    "2026-12-06": "leeseungchul",  # 이승철 16:00
-    "2026-12-12": "davichi",       # 다비치 18:00
-    "2026-12-13": "davichi",       # 다비치 17:00
-    "2026-12-18": "day6",          # DAY6 19:00
-    "2026-12-19": "day6",          # DAY6 18:00
-    "2026-12-20": "day6",          # DAY6 17:00
-    "2026-12-24": "theboyz",       # 더보이즈 19:30
-    "2026-12-25": "theboyz",       # 더보이즈 18:00
-    "2026-12-26": "theboyz",       # 더보이즈 17:00
-    "2026-12-27": "theboyz",       # 더보이즈 16:00
-    "2026-12-31": "sungsikyung",   # 성시경 21:00
-    "2027-01-01": "sungsikyung",   # 성시경 19:00
-    "2027-01-02": "sungsikyung",   # 성시경 18:00
-    "2027-01-03": "sungsikyung",   # 성시경 18:00
 }
 
 
@@ -216,6 +201,7 @@ def main():
     ap = argparse.ArgumentParser(description="올림픽공원 도로·주차 실시간 수집")
     ap.add_argument("--minutes", type=int, default=350, help="수집할 시간(분). GitHub Actions는 최대 350 권장")
     ap.add_argument("--label", default="", help="폴더 이름표(비우면 날짜로 자동 지정)")
+    ap.add_argument("--day", default="", help="폴더 이름에 쓸 날짜(YYYY-MM-DD). 자정을 넘겨 이어 받을 때 공연일로 맞춤. 비우면 시작한 날")
     ap.add_argument("--outdir", default="data", help="저장 폴더")
     ap.add_argument("--git", action="store_true", help="30분마다 저장소에 커밋·푸시(GitHub Actions용)")
     ap.add_argument("--test-file", help="API 대신 저장해 둔 도시데이터 JSON으로 1회 시험")
@@ -227,7 +213,9 @@ def main():
 
     start = now_kst()
     label = a.label.strip() or EVENTS.get(f"{start:%Y-%m-%d}", "etc")
-    outdir = os.path.join(a.outdir, f"{start:%Y-%m-%d}_{label}_{start:%H%M}")
+    day = a.day.strip() or f"{start:%Y-%m-%d}"
+    hhmm = f"{start:%H%M}" if day == f"{start:%Y-%m-%d}" else f"{start.hour + 24:02d}{start:%M}"   # 자정 넘긴 뒷부분은 24시~로 적어 순서 유지
+    outdir = os.path.join(a.outdir, f"{day}_{label}_{hhmm}")
     os.makedirs(outdir, exist_ok=True)
     print(f"저장 폴더: {outdir} / {a.minutes}분 동안 {INTERVAL_MIN}분 간격 수집")
 

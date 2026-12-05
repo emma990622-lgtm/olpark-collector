@@ -1,92 +1,63 @@
 name: 올림픽공원 도로·주차 수집
 
+# 2026-12-05부터 공연 날짜를 손으로 적지 않는다.
+# 15분마다 깨어나 plan_collect.py가 공연 일정(olpark-traffic의 web/data/events.json)을 읽고,
+# KSPO DOME 공연이 있는 날의 수집 구간(첫 회차 260분 전 ~ 마지막 회차 340분 뒤)이면 스스로 수집을 시작한다.
+# 이미 수집 중이면 새로 시작하지 않고, 한 번(최대 350분)이 끝나면 다음에 깨어날 때 이어 받는다.
 on:
-  # 예약 실행 (시각은 UTC 기준, 한국시간 = UTC + 9시간)
-  # GitHub 예약 실행은 몇 분~수십 분 늦게 시작될 수 있어 공연 2시간 전쯤으로 잡았습니다.
   schedule:
-    - cron: "50 8 20 11 *"   # 11/20(금) 17:50 KST 시작 · 공연 없는 금요일(비교용)
-    - cron: "50 6 21 11 *"   # 11/21(토) 15:50 KST 시작 · 로이킴 18:00
-    - cron: "50 5 22 11 *"   # 11/22(일) 14:50 KST 시작 · 로이킴 17:00
-    - cron: "50 8 26 11 *"   # 11/26(목) 17:50 KST 시작 · 공연 없는 평일(비교용)
-    - cron: "50 7 27 11 *"   # 11/27(금) 16:50 KST 시작 · 조용필 19:00
-    - cron: "50 6 28 11 *"   # 11/28(토) 15:50 KST 시작 · 조용필 18:00
-    - cron: "50 5 29 11 *"   # 11/29(일) 14:50 KST 시작 · 조용필 17:00
-    # 2026-12 ~ 2027-01 KSPO DOME 공연일 (2026-12-05 추가: 이승철·다비치·DAY6·더보이즈·성시경)
-    - cron: "50 4 5 12 *"   # 12/5(토) 13:50 KST 시작 · 이승철 16:00
-    - cron: "50 4 6 12 *"   # 12/6(일) 13:50 KST 시작 · 이승철 16:00
-    - cron: "50 6 12 12 *"   # 12/12(토) 15:50 KST 시작 · 다비치 18:00
-    - cron: "50 5 13 12 *"   # 12/13(일) 14:50 KST 시작 · 다비치 17:00
-    - cron: "50 7 18 12 *"   # 12/18(금) 16:50 KST 시작 · DAY6 19:00
-    - cron: "50 6 19 12 *"   # 12/19(토) 15:50 KST 시작 · DAY6 18:00
-    - cron: "50 5 20 12 *"   # 12/20(일) 14:50 KST 시작 · DAY6 17:00
-    - cron: "50 7 24 12 *"   # 12/24(목) 16:50 KST 시작 · 더보이즈 19:30
-    - cron: "50 6 25 12 *"   # 12/25(금) 15:50 KST 시작 · 더보이즈 18:00
-    - cron: "50 5 26 12 *"   # 12/26(토) 14:50 KST 시작 · 더보이즈 17:00
-    - cron: "50 4 27 12 *"   # 12/27(일) 13:50 KST 시작 · 더보이즈 16:00
-    - cron: "50 9 31 12 *"   # 12/31(목) 18:50 KST 시작 · 성시경 21:00
-    - cron: "50 7 1 1 *"   # 1/1(금) 16:50 KST 시작 · 성시경 19:00
-    - cron: "50 6 2 1 *"   # 1/2(토) 15:50 KST 시작 · 성시경 18:00
-    - cron: "50 6 3 1 *"   # 1/3(일) 15:50 KST 시작 · 성시경 18:00
-    # 뒷부분 이어 받기: 위 수집은 최대 350분이라 공연 끝나고 2시간 뒤까지 못 닿는 날이 있어,
-    # 앞 수집이 끝날 무렵 한 번 더 시작해 130분 더 받습니다(분이 30인 예약 = 이어 받기, 폴더는 따로 생김).
-    - cron: "30 12 21 11 *"  # 11/21 21:30 KST ~ 23:40 (로이킴 18:00, 끝나고 2시간 뒤 22:30)
-    - cron: "30 11 22 11 *"  # 11/22 20:30 KST ~ 22:40 (로이킴 17:00 → 21:30)
-    - cron: "30 13 27 11 *"  # 11/27 22:30 KST ~ 00:40 (조용필 19:00·다이나믹듀오 20:00 → 00:30)
-    - cron: "30 12 28 11 *"  # 11/28 21:30 KST ~ 23:40 (18:00 공연 → 22:30)
-    - cron: "30 11 29 11 *"  # 11/29 20:30 KST ~ 22:40 (17:00 공연 → 21:30)
-    # 2026-12 ~ 2027-01 KSPO DOME 공연일
-    - cron: "30 10 5 12 *"  # 12/5 19:30 KST ~ 21:40 (이승철 16:00)
-    - cron: "30 10 6 12 *"  # 12/6 19:30 KST ~ 21:40 (이승철 16:00)
-    - cron: "30 12 12 12 *"  # 12/12 21:30 KST ~ 23:40 (다비치 18:00)
-    - cron: "30 11 13 12 *"  # 12/13 20:30 KST ~ 22:40 (다비치 17:00)
-    - cron: "30 13 18 12 *"  # 12/18 22:30 KST ~ 00:40 (DAY6 19:00)
-    - cron: "30 12 19 12 *"  # 12/19 21:30 KST ~ 23:40 (DAY6 18:00)
-    - cron: "30 11 20 12 *"  # 12/20 20:30 KST ~ 22:40 (DAY6 17:00)
-    - cron: "30 13 24 12 *"  # 12/24 22:30 KST ~ 00:40 (더보이즈 19:30)
-    - cron: "30 12 25 12 *"  # 12/25 21:30 KST ~ 23:40 (더보이즈 18:00)
-    - cron: "30 11 26 12 *"  # 12/26 20:30 KST ~ 22:40 (더보이즈 17:00)
-    - cron: "30 10 27 12 *"  # 12/27 19:30 KST ~ 21:40 (더보이즈 16:00)
-    - cron: "30 15 31 12 *"  # 1/1 00:30 KST ~ 02:40 (12/31 성시경 21:00의 뒷부분)
-    - cron: "30 13 1 1 *"  # 1/1 22:30 KST ~ 00:40 (성시경 19:00)
-    - cron: "30 12 2 1 *"  # 1/2 21:30 KST ~ 23:40 (성시경 18:00)
-    - cron: "30 12 3 1 *"  # 1/3 21:30 KST ~ 23:40 (성시경 18:00)
-    # 앞부분 미리 받기: 관객 차가 들어오는 모습(입차 예상 검증)을 보려고 본 수집 전에 190분 먼저 받습니다
-    # (분이 40인 예약 = 미리 받기, 폴더는 따로 생김. 주차 합계·도로 요약만, 58구간 수집은 건너뜀).
-    - cron: "40 3 21 11 *"   # 11/21 12:40 KST ~ 15:50 (로이킴 18:00)
-    - cron: "40 2 22 11 *"   # 11/22 11:40 KST ~ 14:50 (로이킴 17:00)
-    - cron: "40 4 27 11 *"   # 11/27 13:40 KST ~ 16:50 (조용필 19:00)
-    - cron: "40 3 28 11 *"   # 11/28 12:40 KST ~ 15:50 (조용필 18:00)
-    - cron: "40 2 29 11 *"   # 11/29 11:40 KST ~ 14:50 (조용필 17:00)
-    # 2026-12 ~ 2027-01 KSPO DOME 공연일 (12/5 16:00 공연의 미리 받기는 당일 직접 실행으로 대신함)
-    - cron: "40 2 6 12 *"   # 12/6 11:40 KST ~ 14:50 (이승철 16:00)
-    - cron: "40 4 12 12 *"   # 12/12 13:40 KST ~ 16:50 (다비치 18:00)
-    - cron: "40 3 13 12 *"   # 12/13 12:40 KST ~ 15:50 (다비치 17:00)
-    - cron: "40 5 18 12 *"   # 12/18 14:40 KST ~ 17:50 (DAY6 19:00)
-    - cron: "40 4 19 12 *"   # 12/19 13:40 KST ~ 16:50 (DAY6 18:00)
-    - cron: "40 3 20 12 *"   # 12/20 12:40 KST ~ 15:50 (DAY6 17:00)
-    - cron: "40 5 24 12 *"   # 12/24 14:40 KST ~ 17:50 (더보이즈 19:30)
-    - cron: "40 4 25 12 *"   # 12/25 13:40 KST ~ 16:50 (더보이즈 18:00)
-    - cron: "40 3 26 12 *"   # 12/26 12:40 KST ~ 15:50 (더보이즈 17:00)
-    - cron: "40 2 27 12 *"   # 12/27 11:40 KST ~ 14:50 (더보이즈 16:00)
-    - cron: "40 7 31 12 *"   # 12/31 16:40 KST ~ 19:50 (성시경 21:00)
-    - cron: "40 5 1 1 *"   # 1/1 14:40 KST ~ 17:50 (성시경 19:00)
-    - cron: "40 4 2 1 *"   # 1/2 13:40 KST ~ 16:50 (성시경 18:00)
-    - cron: "40 4 3 1 *"   # 1/3 13:40 KST ~ 16:50 (성시경 18:00)
-  # Actions 탭에서 직접 실행(시험용)
+    - cron: "3,18,33,48 * * * *"   # GitHub가 예약을 자주 건너뛰어 15분마다 깨운다(정각은 특히 잘 빠져서 피함)
+  # Actions 탭에서 직접 실행(시험·비상용). 분을 적으면 일정과 상관없이 그만큼 받는다.
   workflow_dispatch:
     inputs:
       minutes:
-        description: "수집 시간(분). 시험은 10, 실전은 최대 350"
-        default: "10"
+        description: "수집 시간(분). 비우면 공연 일정을 보고 스스로 정함. 시험은 10, 최대 350"
+        default: ""
       label:
-        description: "폴더 이름표(영문 권장, 비우면 날짜로 자동)"
-        default: "test"
+        description: "폴더 이름표(영문 권장, 비우면 자동)"
+        default: ""
 
 permissions:
   contents: write   # 수집한 CSV를 저장소에 커밋하기 위해 필요
+  actions: read     # 이미 수집 중인 실행이 있는지 확인
 
 jobs:
+  plan:
+    # 지금 수집할지 정한다(수십 초). 수집할 때가 아니면 아래 두 작업은 건너뜀.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      minutes: ${{ steps.p.outputs.minutes }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        name: 수집 계획
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TZ: Asia/Seoul
+          MANUAL_MIN: ${{ github.event.inputs.minutes }}
+        run: |
+          if [ -n "$MANUAL_MIN" ]; then
+            echo "minutes=$MANUAL_MIN" >> "$GITHUB_OUTPUT"
+            echo "직접 실행: ${MANUAL_MIN}분"
+            exit 0
+          fi
+          python3 plan_collect.py
+          if [ -n "$(git status --porcelain data/show_plan.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/show_plan.json
+            git commit -m "공연일 수집 계획 기록 $(date '+%m-%d %H:%M')"
+            git pull --rebase --autostash && git push || echo "계획 파일 올리기 실패(다음에 다시 시도)"
+          fi
+
   collect:
+    # 서울시 실시간 도시데이터 + 주차 합계를 5분마다 (data/<공연일>_<이름표>_<시작시각>/)
+    needs: plan
+    if: ${{ needs.plan.outputs.minutes != '' && needs.plan.outputs.minutes != '0' }}
+    concurrency:
+      group: collect-summary
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 360   # GitHub 호스트 러너의 작업 최대 시간(6시간)
     steps:
@@ -96,26 +67,30 @@ jobs:
         env:
           SEOUL_API_KEY: ${{ secrets.SEOUL_API_KEY }}
           TZ: Asia/Seoul
+          MANUAL_MIN: ${{ github.event.inputs.minutes }}
+          MANUAL_LABEL: ${{ github.event.inputs.label }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          MIN="${{ github.event.inputs.minutes }}"
-          if [ -z "$MIN" ]; then
-            case "${{ github.event.schedule }}" in
-              "30 "*) MIN=130 ;;   # 이어 받기
-              "40 "*) MIN=190 ;;   # 미리 받기
-              *) MIN=350 ;;
-            esac
+          if [ -n "$MANUAL_MIN" ]; then
+            MIN="$MANUAL_MIN"; DAY="-"; LABEL="${MANUAL_LABEL:-test}"
+          else
+            # 줄을 서 있다가 늦게 시작했을 수 있으니 시작하는 지금 기준으로 다시 계산
+            OUT=$(python3 plan_collect.py --self --plain --dry)
+            read MIN DAY LABEL <<< "$OUT"
           fi
-          python3 collect.py \
-            --minutes "$MIN" \
-            --label "${{ github.event.inputs.label || '' }}" \
-            --git
+          if [ "$MIN" = "0" ] || [ -z "$MIN" ]; then echo "수집 구간이 아니어서 끝냄"; exit 0; fi
+          ARGS=(--minutes "$MIN" --label "$LABEL" --git)
+          if [ "$DAY" != "-" ]; then ARGS+=(--day "$DAY"); fi
+          python3 collect.py "${ARGS[@]}"
 
   links:
-    # 도로 58개 구간을 서울시 '실시간 도로 소통 정보'로 한꺼번에 수집 (위 작업과 동시에 실행)
-    # 이어 받기(분이 30인 예약)에서는 같은 날짜 파일에 두 곳이 동시에 쓰지 않도록 건너뜀
-    if: ${{ !startsWith(github.event.schedule, '30 ') && !startsWith(github.event.schedule, '40 ') }}
+    # 도로 58개 구간을 서울시 '실시간 도로 소통 정보'로 한꺼번에 수집 (위 작업과 동시에 실행, data/links_<날짜>.csv)
+    needs: plan
+    if: ${{ needs.plan.outputs.minutes != '' && needs.plan.outputs.minutes != '0' }}
+    concurrency:
+      group: collect-links
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -125,9 +100,15 @@ jobs:
         env:
           SEOUL_API_KEY: ${{ secrets.SEOUL_API_KEY }}
           TZ: Asia/Seoul
+          MANUAL_MIN: ${{ github.event.inputs.minutes }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python3 collect_links.py \
-            --minutes "${{ github.event.inputs.minutes || '350' }}" \
-            --git
+          if [ -n "$MANUAL_MIN" ]; then
+            MIN="$MANUAL_MIN"
+          else
+            OUT=$(python3 plan_collect.py --self --plain --dry)
+            read MIN DAY LABEL <<< "$OUT"
+          fi
+          if [ "$MIN" = "0" ] || [ -z "$MIN" ]; then echo "수집 구간이 아니어서 끝냄"; exit 0; fi
+          python3 collect_links.py --minutes "$MIN" --git
