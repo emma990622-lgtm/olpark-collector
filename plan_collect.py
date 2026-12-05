@@ -113,7 +113,8 @@ def others_running():
         except Exception as e:
             print(f"[계획] 실행 중인 작업 확인 실패: {e}", file=sys.stderr)
             return None
-        n += sum(1 for x in runs if str(x.get("id")) != str(me))
+        skip = {str(me), os.environ.get("IGNORE_RUN", "") or str(me)}      # IGNORE_RUN: 나를 부르고 끝나 가는 앞 실행
+        n += sum(1 for x in runs if str(x.get("id")) not in skip)
     return n
 
 

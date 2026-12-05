@@ -3,7 +3,8 @@ name: 올림픽공원 도로·주차 수집
 # 2026-12-05부터 공연 날짜를 손으로 적지 않는다.
 # 15분마다 깨어나 plan_collect.py가 공연 일정(olpark-traffic의 web/data/events.json)을 읽고,
 # KSPO DOME 공연이 있는 날의 수집 구간(첫 회차 260분 전 ~ 마지막 회차 340분 뒤)이면 스스로 수집을 시작한다.
-# 이미 수집 중이면 새로 시작하지 않고, 한 번(최대 350분)이 끝나면 다음에 깨어날 때 이어 받는다.
+# 이미 수집 중이면 새로 시작하지 않는다. 한 번(최대 350분)이 끝났는데 수집 구간이 남았으면
+# 맨 아래 next 작업이 곧바로 다음 실행을 부른다(예약이 빠져도 끊기지 않게). 그것도 안 되면 다음에 깨어날 때 이어 받는다.
 on:
   schedule:
     - cron: "3,18,33,48 * * * *"   # GitHub가 예약을 자주 건너뛰어 15분마다 깨운다(정각은 특히 잘 빠져서 피함)
@@ -16,10 +17,13 @@ on:
       label:
         description: "폴더 이름표(영문 권장, 비우면 자동)"
         default: ""
+      after:
+        description: "(자동 이어받기용) 방금 끝나는 실행 번호 — 직접 실행할 때는 비워 둔다"
+        default: ""
 
 permissions:
   contents: write   # 수집한 CSV를 저장소에 커밋하기 위해 필요
-  actions: read     # 이미 수집 중인 실행이 있는지 확인
+  actions: write    # 이미 수집 중인 실행이 있는지 확인 + 끝나면 다음 실행 부르기
 
 jobs:
   plan:
@@ -36,6 +40,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           TZ: Asia/Seoul
           MANUAL_MIN: ${{ github.event.inputs.minutes }}
+          IGNORE_RUN: ${{ github.event.inputs.after }}
         run: |
           if [ -n "$MANUAL_MIN" ]; then
             echo "minutes=$MANUAL_MIN" >> "$GITHUB_OUTPUT"
@@ -112,3 +117,24 @@ jobs:
           fi
           if [ "$MIN" = "0" ] || [ -z "$MIN" ]; then echo "수집 구간이 아니어서 끝냄"; exit 0; fi
           python3 collect_links.py --minutes "$MIN" --git
+
+  next:
+    # 수집이 정상으로 끝났고 수집 구간이 아직 남았으면 다음 실행을 바로 부른다(직접 분을 적어 돌린 실행은 제외).
+    needs: [plan, collect]
+    if: ${{ needs.collect.result == 'success' && github.event.inputs.minutes == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: 이어받기
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TZ: Asia/Seoul
+        run: |
+          OUT=$(python3 plan_collect.py --self --plain --dry)
+          read MIN DAY LABEL <<< "$OUT"
+          if [ "$MIN" = "0" ] || [ -z "$MIN" ]; then echo "수집 구간이 끝나 더 부르지 않음"; exit 0; fi
+          curl -sS -f -X POST -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/collet.yml/dispatches" \
+            -d "{\"ref\":\"main\",\"inputs\":{\"after\":\"$GITHUB_RUN_ID\"}}" \
+            && echo "다음 실행을 불렀음(남은 ${MIN}분)" || echo "다음 실행 부르기 실패 → 15분 예약이 이어 받음"
