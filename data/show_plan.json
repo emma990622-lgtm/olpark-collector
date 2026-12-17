@@ -63,5 +63,18 @@
   "venue": "KSPO DOME",
   "windowEnd": "2026-12-19 00:40",
   "windowStart": "2026-12-18 14:40"
+ },
+ "2026-12-19": {
+  "day": "2026-12-19",
+  "firstSeen": "2026-12-18 00:00",
+  "runFrom": null,
+  "runMin": null,
+  "starts": [
+   "18:00"
+  ],
+  "title": "2026 DAY6 Special Concert ‘The Present’",
+  "venue": "KSPO DOME",
+  "windowEnd": "2026-12-19 23:40",
+  "windowStart": "2026-12-19 13:40"
  }
 }
