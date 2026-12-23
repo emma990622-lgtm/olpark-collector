@@ -102,5 +102,18 @@
   "venue": "KSPO DOME",
   "windowEnd": "2026-12-25 01:10",
   "windowStart": "2026-12-24 15:10"
+ },
+ "2026-12-25": {
+  "day": "2026-12-25",
+  "firstSeen": "2026-12-24 01:55",
+  "runFrom": "seller",
+  "runMin": 120,
+  "starts": [
+   "18:00"
+  ],
+  "title": "2026 THE BOYZ CONCERT : ZENERATION III",
+  "venue": "KSPO DOME",
+  "windowEnd": "2026-12-25 23:40",
+  "windowStart": "2026-12-25 13:40"
  }
 }
