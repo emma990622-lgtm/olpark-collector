@@ -180,5 +180,18 @@
   "venue": "KSPO DOME",
   "windowEnd": "2027-01-02 23:40",
   "windowStart": "2027-01-02 13:40"
+ },
+ "2027-01-03": {
+  "day": "2027-01-03",
+  "firstSeen": "2027-01-02 03:06",
+  "runFrom": "seller",
+  "runMin": 120,
+  "starts": [
+   "18:00"
+  ],
+  "title": "2026 성시경 연말 콘서트 〈성시경〉",
+  "venue": "KSPO DOME",
+  "windowEnd": "2027-01-03 23:40",
+  "windowStart": "2027-01-03 13:40"
  }
 }
